@@ -25,6 +25,12 @@ export async function seedAdmin(): Promise<void> {
  * deployed site can use a generated password that never lives in the repo.
  */
 export async function seedDemoUser(): Promise<void> {
+  // In production the demo account only exists if a password is supplied through env, so a
+  // deployed instance never gets a well-known login.
+  if (process.env.NODE_ENV === 'production' && !process.env.DEMO_USER_PASSWORD) {
+    console.log('Demo user skipped: set DEMO_USER_PASSWORD to create one in production');
+    return;
+  }
   const email = config.demoUser.email;
   const existing = await db('users').whereRaw('LOWER(email) = ?', [email.toLowerCase()]).first();
   if (existing) {

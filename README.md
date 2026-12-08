@@ -59,6 +59,8 @@
   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` (مدير النظام)
   - `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` / `DEMO_USER_NAME` (حساب مستخدم تجريبي)
   في التطوير الافتراضي: `admin@aqar.local` / `Admin@12345` و `user@aqar.local` / `User@12345`.
+  في الإنتاج لا يُنشأ حساب المستخدم التجريبي إلا إذا ضبطت `DEMO_USER_PASSWORD`، حتى لا يوجد
+  على الموقع المنشور حساب بكلمة مرور معروفة.
 
 ## التقنيات
 
