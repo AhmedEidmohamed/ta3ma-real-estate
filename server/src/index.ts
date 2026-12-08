@@ -1,9 +1,27 @@
 import { createApp } from './app';
 import { config } from './config';
+import { db, closeDb } from './db/knex';
+import { seedAdmin } from './db/seed';
+import { seedDemo } from './db/demo';
 
-const app = createApp();
+async function main() {
+  // Migrate and seed on boot so a fresh deployment comes up ready to log into.
+  const [batch, files] = await db.migrate.latest();
+  console.log(`migrations: batch ${batch}, applied ${files.length}`);
+  await seedAdmin();
+  if (process.env.SEED_DEMO === 'true') {
+    await seedDemo();
+  }
 
-app.listen(config.port, () => {
-  const engine = config.databaseUrl.startsWith('postgres') ? 'PostgreSQL' : 'SQLite';
-  console.log(`Ta3ma Real Estate ERP API listening on http://localhost:${config.port} (${engine})`);
+  const app = createApp();
+  app.listen(config.port, () => {
+    const engine = config.databaseUrl.startsWith('postgres') ? 'PostgreSQL' : 'SQLite';
+    console.log(`Ta3ma Real Estate ERP API listening on http://localhost:${config.port} (${engine})`);
+  });
+}
+
+main().catch(async (error) => {
+  console.error('Failed to start:', error);
+  await closeDb();
+  process.exit(1);
 });

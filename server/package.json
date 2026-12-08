@@ -11,7 +11,8 @@
     "migrate": "tsx src/db/migrate.ts",
     "rollback": "tsx src/db/migrate.ts rollback",
     "seed": "tsx src/db/seed.ts",
-    "setup": "npm run migrate && npm run seed"
+    "setup": "npm run migrate && npm run seed",
+    "demo": "tsx src/db/demo.ts"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

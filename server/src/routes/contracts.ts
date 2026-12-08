@@ -2,9 +2,10 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db } from '../db/knex';
 import { HttpError, wrap } from '../lib/http';
-import { addMonths, toDateString, today } from '../lib/dates';
+import { toDateString, today } from '../lib/dates';
 import { num, round2 } from '../lib/money';
-import { serializeContract, serializeInstallment } from '../lib/serialize';
+import { serializeContract } from '../lib/serialize';
+import { buildSchedule } from '../lib/schedule';
 
 const router = Router();
 
@@ -23,20 +24,6 @@ const contractSchema = z
     message: 'يجب تحديد الحجز أو الوحدة والعميل',
     path: ['reservationId'],
   });
-
-/** Splits the remaining amount over the months, putting any rounding remainder in the last installment. */
-export function buildSchedule(totalPrice: number, downPayment: number, months: number, startDate: string) {
-  const remaining = round2(totalPrice - downPayment);
-  const base = Math.floor((remaining / months) * 100) / 100;
-  const rows: { seq: number; due_date: string; amount: number }[] = [];
-  let allocated = 0;
-  for (let seq = 1; seq <= months; seq += 1) {
-    const amount = seq === months ? round2(remaining - allocated) : base;
-    allocated = round2(allocated + amount);
-    rows.push({ seq, due_date: addMonths(startDate, seq), amount });
-  }
-  return rows;
-}
 
 const listQuery = () =>
   db('contracts as c')

@@ -1,5 +1,7 @@
 import express from 'express';
 import cors from 'cors';
+import fs from 'node:fs';
+import path from 'node:path';
 import { config } from './config';
 import { errorHandler } from './lib/http';
 import { requireAuth } from './lib/auth';
@@ -32,9 +34,18 @@ export function createApp() {
   app.use('/api/contracts', contractRoutes);
   app.use('/api/dashboard', dashboardRoutes);
 
-  app.use((_req, res) => {
+  app.use('/api', (_req, res) => {
     res.status(404).json({ error: 'المسار غير موجود' });
   });
+
+  // In production the API also serves the built admin app, so one service runs the whole system.
+  const clientDir = path.resolve(process.cwd(), '../client/dist');
+  if (fs.existsSync(path.join(clientDir, 'index.html'))) {
+    app.use(express.static(clientDir, { index: false }));
+    app.get(/^\/(?!api\/).*/, (_req, res) => {
+      res.sendFile(path.join(clientDir, 'index.html'));
+    });
+  }
 
   app.use(errorHandler);
   return app;
