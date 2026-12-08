@@ -19,6 +19,32 @@ export async function seedAdmin(): Promise<void> {
   console.log(`Created admin user: ${config.admin.email}`);
 }
 
+/**
+ * Creates the demo employee account (role "user") if it does not exist yet, and makes sure an
+ * existing account with that email has the "user" role. Credentials come from env so the
+ * deployed site can use a generated password that never lives in the repo.
+ */
+export async function seedDemoUser(): Promise<void> {
+  const email = config.demoUser.email;
+  const existing = await db('users').whereRaw('LOWER(email) = ?', [email.toLowerCase()]).first();
+  if (existing) {
+    if (existing.role !== 'user') {
+      await db('users').where({ id: existing.id }).update({ role: 'user' });
+    }
+    console.log(`Demo user already exists: ${email}`);
+    return;
+  }
+  const passwordHash = await bcrypt.hash(config.demoUser.password, 10);
+  await db('users').insert({
+    name: config.demoUser.name,
+    email,
+    password_hash: passwordHash,
+    role: 'user',
+    is_active: true,
+  });
+  console.log(`Created demo user: ${email} (role: user)`);
+}
+
 if (require.main === module) {
   seedAdmin()
     .then(() => closeDb())

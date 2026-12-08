@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import { db } from '../db/knex';
 import { HttpError, wrap } from '../lib/http';
-import { requireAuth, signToken } from '../lib/auth';
+import { isActiveValue, requireAuth, signToken } from '../lib/auth';
 
 const router = Router();
 
@@ -12,11 +12,12 @@ const loginSchema = z.object({
   password: z.string().min(1, 'كلمة المرور مطلوبة'),
 });
 
-const publicUser = (user: { id: number; name: string; email: string; role: string }) => ({
+const publicUser = (user: { id: number; name: string; email: string; role: string; is_active?: boolean }) => ({
   id: user.id,
   name: user.name,
   email: user.email,
-  role: user.role,
+  role: user.role === 'admin' ? 'admin' : 'user',
+  isActive: isActiveValue(user.is_active),
 });
 
 router.post(
@@ -28,6 +29,10 @@ router.post(
 
     const valid = await bcrypt.compare(password, user.password_hash);
     if (!valid) throw new HttpError(401, 'البريد الإلكتروني أو كلمة المرور غير صحيحة');
+
+    if (!isActiveValue(user.is_active)) {
+      throw new HttpError(403, 'هذا الحساب موقوف، تواصل مع مدير النظام');
+    }
 
     res.json({ token: signToken(user), user: publicUser(user) });
   }),

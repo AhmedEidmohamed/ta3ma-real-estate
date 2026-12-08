@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth';
+import { roleLabel } from '../api';
 
 const iconProps = { width: 18, height: 18, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
@@ -49,6 +50,13 @@ const icons = {
       <path d="M9 12h6M9 16h6" />
     </svg>
   ),
+  users: (
+    <svg {...iconProps}>
+      <circle cx="9" cy="8" r="3.2" />
+      <path d="M2.5 20c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5" />
+      <path d="M17.5 8.5v6M14.5 11.5h6" />
+    </svg>
+  ),
 };
 
 const navItems = [
@@ -58,10 +66,11 @@ const navItems = [
   { to: '/customers', label: 'العملاء', icon: icons.customers },
   { to: '/reservations', label: 'الحجوزات', icon: icons.reservations },
   { to: '/contracts', label: 'العقود', icon: icons.contracts },
+  { to: '/users', label: 'المستخدمون', icon: icons.users, adminOnly: true },
 ];
 
 export default function Layout() {
-  const { user, logout } = useAuth();
+  const { user, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
 
   return (
@@ -76,7 +85,9 @@ export default function Layout() {
         </div>
 
         <nav className="nav">
-          {navItems.map((item) => (
+          {navItems
+            .filter((item) => !('adminOnly' in item) || isAdmin)
+            .map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -85,7 +96,7 @@ export default function Layout() {
               {item.icon}
               <span>{item.label}</span>
             </NavLink>
-          ))}
+            ))}
         </nav>
 
         <div className="sidebar-footer">
@@ -93,7 +104,7 @@ export default function Layout() {
             <span className="avatar">{(user?.name ?? '؟').slice(0, 1)}</span>
             <div>
               <strong>{user?.name}</strong>
-              <span>{user?.email}</span>
+              <span>{roleLabel(user?.role ?? 'user')}</span>
             </div>
           </div>
           <button

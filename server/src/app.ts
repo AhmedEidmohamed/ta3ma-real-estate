@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config';
 import { errorHandler } from './lib/http';
-import { requireAuth } from './lib/auth';
+import { blockUserDeletes, requireAdmin, requireAuth } from './lib/auth';
 import authRoutes from './routes/auth';
 import projectRoutes from './routes/projects';
 import unitRoutes from './routes/units';
@@ -12,6 +12,7 @@ import customerRoutes from './routes/customers';
 import reservationRoutes from './routes/reservations';
 import contractRoutes from './routes/contracts';
 import dashboardRoutes from './routes/dashboard';
+import userRoutes from './routes/users';
 
 export function createApp() {
   const app = express();
@@ -27,6 +28,8 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
 
   app.use('/api', requireAuth);
+  app.use('/api', blockUserDeletes);
+  app.use('/api/users', requireAdmin, userRoutes);
   app.use('/api/projects', projectRoutes);
   app.use('/api/units', unitRoutes);
   app.use('/api/customers', customerRoutes);

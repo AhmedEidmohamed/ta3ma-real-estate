@@ -1,7 +1,7 @@
 import { createApp } from './app';
 import { config } from './config';
 import { db, closeDb } from './db/knex';
-import { seedAdmin } from './db/seed';
+import { seedAdmin, seedDemoUser } from './db/seed';
 import { seedDemo } from './db/demo';
 
 async function main() {
@@ -9,6 +9,7 @@ async function main() {
   const [batch, files] = await db.migrate.latest();
   console.log(`migrations: batch ${batch}, applied ${files.length}`);
   await seedAdmin();
+  await seedDemoUser();
   if (process.env.SEED_DEMO === 'true') {
     await seedDemo();
   }

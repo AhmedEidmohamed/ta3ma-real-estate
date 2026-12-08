@@ -111,12 +111,26 @@ export interface Dashboard {
   }[];
 }
 
+export type Role = 'admin' | 'user';
+
 export interface AuthUser {
   id: number;
   name: string;
   email: string;
-  role: string;
+  role: Role;
+  isActive?: boolean;
 }
+
+export interface UserRecord {
+  id: number;
+  name: string;
+  email: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export const roleLabel = (role: string) => (role === 'admin' ? 'مدير النظام' : 'مستخدم');
 
 const TOKEN_KEY = 'aqar_erp_token';
 const USER_KEY = 'aqar_erp_user';
