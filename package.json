@@ -1,0 +1,16 @@
+{
+  "name": "aqar-erp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "نظام ERP لشركة تطوير عقاري - TypeScript API + React admin",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "setup": "npm --prefix server run setup",
+    "dev:api": "npm --prefix server run dev",
+    "dev:web": "npm --prefix client run dev",
+    "build": "npm --prefix server run build && npm --prefix client run build",
+    "start:api": "npm --prefix server run start",
+    "demo": "node scripts/demo-data.mjs",
+    "test:api": "node scripts/smoke-test.mjs"
+  }
+}
