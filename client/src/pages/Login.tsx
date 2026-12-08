@@ -31,10 +31,10 @@ export default function Login() {
     <div className="login-screen">
       <form className="login-card" onSubmit={onSubmit}>
         <div className="login-brand">
-          <span className="brand-mark brand-mark-lg">ع</span>
+          <span className="brand-mark brand-mark-lg">ط</span>
           <div>
-            <h1>عقار ERP</h1>
-            <p>نظام إدارة شركة التطوير العقاري</p>
+            <h1>طعمه للعقارات</h1>
+            <p>إدارة التطوير العقاري</p>
           </div>
         </div>
 

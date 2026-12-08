@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * End-to-end smoke test for the Aqar ERP API.
+ * End-to-end smoke test for the Ta3ma Real Estate ERP API.
  * Run against a running API server:  node scripts/smoke-test.mjs
  * It creates real records (a demo project, units, customers, reservations, contracts)
  * and asserts that unit statuses and dashboard totals move as expected.

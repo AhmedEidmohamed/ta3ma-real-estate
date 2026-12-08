@@ -68,9 +68,9 @@ export default function Layout() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark">ع</span>
+          <span className="brand-mark">ط</span>
           <div>
-            <strong>عقار ERP</strong>
+            <strong>طعمه للعقارات</strong>
             <span>إدارة التطوير العقاري</span>
           </div>
         </div>
