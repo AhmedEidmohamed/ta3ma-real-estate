@@ -4,6 +4,7 @@ import { db } from '../db/knex';
 import { HttpError, wrap } from '../lib/http';
 import { num } from '../lib/money';
 import { toIsoString } from '../lib/dates';
+import { insertReturningId } from '../lib/insert';
 
 const router = Router();
 
@@ -54,7 +55,7 @@ router.post(
   '/',
   wrap(async (req, res) => {
     const data = projectSchema.parse(req.body);
-    const [id] = await db('projects').insert({
+    const id = await insertReturningId(db, 'projects', {
       name: data.name,
       city: data.city ?? null,
       address: data.address ?? null,

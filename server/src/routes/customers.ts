@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '../db/knex';
 import { HttpError, wrap } from '../lib/http';
 import { serializeCustomer, serializeContract } from '../lib/serialize';
+import { insertReturningId } from '../lib/insert';
 
 const router = Router();
 
@@ -70,7 +71,7 @@ router.post(
   '/',
   wrap(async (req, res) => {
     const data = customerSchema.parse(req.body);
-    const [id] = await db('customers').insert({
+    const id = await insertReturningId(db, 'customers', {
       name: data.name,
       phone: data.phone,
       email: data.email || null,

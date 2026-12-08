@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { db } from '../db/knex';
 import { HttpError, wrap } from '../lib/http';
 import { serializeUnit } from '../lib/serialize';
+import { insertReturningId } from '../lib/insert';
 
 const router = Router();
 
@@ -67,7 +68,7 @@ router.post(
     const duplicate = await db('units').where({ project_id: data.projectId, code: data.code }).first();
     if (duplicate) throw new HttpError(409, 'يوجد وحدة بنفس الكود في هذا المشروع');
 
-    const [id] = await db('units').insert({
+    const id = await insertReturningId(db, 'units', {
       project_id: data.projectId,
       code: data.code,
       type: data.type,

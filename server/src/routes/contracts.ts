@@ -6,6 +6,7 @@ import { toDateString, today } from '../lib/dates';
 import { num, round2 } from '../lib/money';
 import { serializeContract } from '../lib/serialize';
 import { buildSchedule } from '../lib/schedule';
+import { insertReturningId } from '../lib/insert';
 
 const router = Router();
 
@@ -114,7 +115,7 @@ router.post(
       const nextNumber = num(maxRow?.maxId) + 1;
       const contractNo = `C-${startDate.slice(0, 4)}-${String(nextNumber).padStart(4, '0')}`;
 
-      const [newId] = await trx('contracts').insert({
+      const newId = await insertReturningId(trx, 'contracts', {
         contract_no: contractNo,
         reservation_id: reservationId,
         unit_id: unitId,

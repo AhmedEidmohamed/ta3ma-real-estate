@@ -1,6 +1,7 @@
 import { db, closeDb } from './knex';
 import { buildSchedule } from '../lib/schedule';
 import { round2 } from '../lib/money';
+import { insertReturningId } from '../lib/insert';
 
 /**
  * Demo dataset for a fresh database: 3 projects, 13 units, 4 customers,
@@ -66,7 +67,7 @@ async function createContract(input: {
 }) {
   const maxRow = await db('contracts').max('id as maxId').first();
   const contractNo = `C-${input.startDate.slice(0, 4)}-${String(Number(maxRow?.maxId ?? 0) + 1).padStart(4, '0')}`;
-  const [contractId] = await db('contracts').insert({
+  const contractId = await insertReturningId(db, 'contracts', {
     contract_no: contractNo,
     reservation_id: input.reservationId,
     unit_id: input.unitId,
@@ -106,7 +107,7 @@ export async function seedDemo(): Promise<void> {
 
   const unitIds: Record<string, number> = {};
   for (const project of projects) {
-    const [projectId] = await db('projects').insert({
+    const projectId = await insertReturningId(db, 'projects', {
       name: project.name,
       city: project.city,
       address: project.address,
@@ -114,7 +115,7 @@ export async function seedDemo(): Promise<void> {
       status: 'active',
     });
     for (const unit of project.units) {
-      const [unitId] = await db('units').insert({
+      const unitId = await insertReturningId(db, 'units', {
         project_id: Number(projectId),
         code: unit.code,
         type: unit.type,
@@ -131,11 +132,11 @@ export async function seedDemo(): Promise<void> {
 
   const customerIds: Record<string, number> = {};
   for (const customer of customers) {
-    const [customerId] = await db('customers').insert(customer);
+    const customerId = await insertReturningId(db, 'customers', customer);
     customerIds[customer.phone] = Number(customerId);
   }
 
-  const [villaReservationId] = await db('reservations').insert({
+  const villaReservationId = await insertReturningId(db, 'reservations', {
     unit_id: unitIds['V-01'],
     customer_id: customerIds['01112223344'],
     status: 'active',
@@ -169,7 +170,7 @@ export async function seedDemo(): Promise<void> {
   await payInstallment(villa.installments[2].id, 200000, '2026-09-01');
   console.log(`demo: contract ${villa.contractNo} with 24 installments and 3 payments`);
 
-  const [apartmentReservationId] = await db('reservations').insert({
+  const apartmentReservationId = await insertReturningId(db, 'reservations', {
     unit_id: unitIds['A-101'],
     customer_id: customerIds['01001234567'],
     status: 'active',

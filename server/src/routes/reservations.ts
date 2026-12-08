@@ -4,6 +4,7 @@ import { db } from '../db/knex';
 import { HttpError, wrap } from '../lib/http';
 import { toDateString } from '../lib/dates';
 import { num } from '../lib/money';
+import { insertReturningId } from '../lib/insert';
 
 const router = Router();
 
@@ -75,7 +76,7 @@ router.post(
       const customer = await trx('customers').where({ id: data.customerId }).first();
       if (!customer) throw new HttpError(404, 'العميل غير موجود');
 
-      const [id] = await trx('reservations').insert({
+      const id = await insertReturningId(trx, 'reservations', {
         unit_id: data.unitId,
         customer_id: data.customerId,
         status: 'active',
