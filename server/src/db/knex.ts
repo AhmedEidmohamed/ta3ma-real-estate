@@ -13,11 +13,20 @@ function connectionConfig(): Knex.Config {
   const url = config.databaseUrl;
 
   if (url.startsWith('postgres://') || url.startsWith('postgresql://')) {
+    // Managed Postgres providers (Aiven, Render, Neon) present their own CA that is not in
+    // Node's trust store, and pg >= 8.11 treats sslmode=require as verify-full. Strip sslmode
+    // from the URL so the connection-string parser cannot force chain verification, then turn
+    // TLS on with rejectUnauthorized: false. See the deployment caveat in README.md.
+    const parsed = new URL(url);
+    const sslmode = parsed.searchParams.get('sslmode');
+    parsed.searchParams.delete('sslmode');
+    parsed.searchParams.delete('uselibpqcompat');
+    const sslEnabled = process.env.PGSSL === 'true' || (sslmode !== null && sslmode !== 'disable');
     return {
       client: 'pg',
       connection: {
-        connectionString: url,
-        ssl: process.env.PGSSL === 'true' ? { rejectUnauthorized: false } : undefined,
+        connectionString: parsed.toString(),
+        ssl: sslEnabled ? { rejectUnauthorized: false } : undefined,
       },
       pool: { min: 0, max: 10 },
     };
