@@ -6,7 +6,8 @@ import { Field, FormError } from '../components/ui';
 export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('admin@aqar.local');
+  // The development admin only exists in a local/Codespace run (npm run dev).
+  const [email, setEmail] = useState(import.meta.env.DEV ? 'admin@aqar.local' : '');
   const [password, setPassword] = useState('Admin@12345');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -64,7 +65,9 @@ export default function Login() {
           {busy ? 'جارٍ تسجيل الدخول…' : 'تسجيل الدخول'}
         </button>
 
-        <p className="login-hint">حساب المدير الافتراضي: admin@aqar.local</p>
+        {import.meta.env.DEV && (
+          <p className="login-hint">حساب المدير الافتراضي للتطوير: admin@aqar.local / Admin@12345</p>
+        )}
       </form>
     </div>
   );
