@@ -15,8 +15,8 @@ function connectionConfig(): Knex.Config {
   if (url.startsWith('postgres://') || url.startsWith('postgresql://')) {
     // Managed Postgres providers (Aiven, Render, Neon) present their own CA that is not in
     // Node's trust store, and pg >= 8.11 treats sslmode=require as verify-full. Strip sslmode
-    // from the URL so the connection-string parser cannot force chain verification, then turn
-    // TLS on with rejectUnauthorized: false. See the deployment caveat in README.md.
+    // from the URL so the connection-string parser cannot decide TLS policy for us, then turn
+    // TLS on with full certificate verification against the provider's project CA.
     const parsed = new URL(url);
     const sslmode = parsed.searchParams.get('sslmode');
     parsed.searchParams.delete('sslmode');
@@ -26,7 +26,7 @@ function connectionConfig(): Knex.Config {
       client: 'pg',
       connection: {
         connectionString: parsed.toString(),
-        ssl: sslEnabled ? { rejectUnauthorized: false } : undefined,
+        ssl: sslEnabled ? pgSslOptions() : undefined,
       },
       pool: { min: 0, max: 10 },
     };
@@ -40,6 +40,24 @@ function connectionConfig(): Knex.Config {
     connection: { filename: absolute },
     useNullAsDefault: true,
   };
+}
+
+/**
+ * TLS options for the managed Postgres. The server certificate is always verified
+ * (rejectUnauthorized: true). The provider's project CA is read from PG_CA_CERT_PATH when set,
+ * otherwise from certs/aiven-project-ca.pem next to the server package. With no CA file the
+ * connection still verifies against Node's own trust store, which covers providers whose CA is
+ * publicly trusted.
+ */
+function pgSslOptions(): { ca?: string; rejectUnauthorized: true } {
+  const candidates = [
+    process.env.PG_CA_CERT_PATH,
+    path.resolve(process.cwd(), 'certs/aiven-project-ca.pem'),
+    path.resolve(__dirname, '../../certs/aiven-project-ca.pem'),
+  ].filter((p): p is string => Boolean(p));
+  const caPath = candidates.find((p) => fs.existsSync(p));
+  if (caPath) return { ca: fs.readFileSync(caPath, 'utf8'), rejectUnauthorized: true };
+  return { rejectUnauthorized: true };
 }
 
 export const db = knex({

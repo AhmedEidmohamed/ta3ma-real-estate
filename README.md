@@ -209,10 +209,14 @@ npm run test:api
 - رفع مستندات العقود.
 - اختبارات وحدة (unit tests) آلية للواجهة.
 
-## Deployment caveat: database TLS
+## Deployment: database TLS
 
-The server connects to a managed Postgres (Aiven free tier) whose CA is not in Node's trust
-store. `server/src/db/knex.ts` therefore strips `sslmode` from `DATABASE_URL` and connects with
-`ssl: { rejectUnauthorized: false }`: the connection is encrypted but the server certificate is
-not verified. To restore full verification, download the provider's CA, pass it as `ssl.ca`,
-and remove `rejectUnauthorized: false`.
+The server verifies the managed Postgres certificate. `server/src/db/knex.ts` strips `sslmode`
+from `DATABASE_URL` so the connection-string parser cannot decide TLS policy, then connects with
+`rejectUnauthorized: true` and the provider's project CA:
+
+- `PG_CA_CERT_PATH` names a CA file when the provider gives you one.
+- Otherwise `server/certs/aiven-project-ca.pem` is used (the Aiven project CA for this deployment).
+- With no CA file the connection still verifies against Node's own trust store.
+
+If the provider rotates its CA, download the new one and replace that file.
